@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { GltReturnNav } from '@/components/v2/GltReturnNav';
 
 export const metadata: Metadata = {
   title: 'VIAGO Personality',
@@ -6,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function V2Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return <>{children}<GltReturnNav /></>;
 }
