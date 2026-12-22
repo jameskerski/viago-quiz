@@ -1,21 +1,26 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 const GLT = 'https://glt-app-design-preview.james-kerski.chatgpt.site/native-home.html?build=23';
 
+const subscribe = () => () => {};
+const serverSnapshot = () => false;
+function appSnapshot() {
+  if (new URLSearchParams(window.location.search).get('gltApp') === '1') return true;
+  try { return window.sessionStorage.getItem('glt-app-navigation') === '1'; }
+  catch { return false; }
+}
+
 /** Only the GLT app entry enables this bar. Keep it through quiz route changes. */
 export function GltReturnNav() {
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useSyncExternalStore(subscribe, appSnapshot, serverSnapshot);
   useEffect(() => {
-    const fromApp = new URLSearchParams(window.location.search).get('gltApp') === '1';
-    let remembered = false;
-    try {
-      if (fromApp) window.sessionStorage.setItem('glt-app-navigation', '1');
-      remembered = window.sessionStorage.getItem('glt-app-navigation') === '1';
-    } catch { /* The initial entry still works when browser storage is unavailable. */ }
-    setEnabled(fromApp || remembered);
-  }, []);
+    if (enabled) {
+      try { window.sessionStorage.setItem('glt-app-navigation', '1'); }
+      catch { /* Navigation remains available during this app entry. */ }
+    }
+  }, [enabled]);
 
   if (!enabled) return null;
   return <>
